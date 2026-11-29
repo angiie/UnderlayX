@@ -2,7 +2,7 @@
 
 import { useEditor } from "@/hooks/useEditor";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Upload, Save, LogIn, Loader2, Home } from "lucide-react";
+import { Upload, Save, LogIn, Loader2, Home, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Canvas } from "@/components/Canvas";
 import { useIsMobile } from "@/hooks/useIsMobile"; // Add this hook
@@ -50,6 +50,7 @@ export function EditorLayout({
   const {
     resetEditor,
     downloadImage,
+    downloadForeground,
     isDownloading,
     image,
     isProcessing,
@@ -107,6 +108,10 @@ export function EditorLayout({
   // Modify handleDownload to directly download without quality dialog
   const handleDownload = () => {
     downloadImage(true); // Always download without checking authentication
+  };
+
+  const handleDownloadCutout = () => {
+    downloadForeground();
   };
 
   // Modify the shouldShowUpgradeButton logic
@@ -172,6 +177,22 @@ export function EditorLayout({
                     {isDownloading ? "Downloading..." : "Download"}
                   </span>
                 </button>
+                {image.foreground && (
+                  <button
+                    onClick={handleDownloadCutout}
+                    disabled={isActionDisabled}
+                    className={cn(
+                      "flex flex-col items-center px-1 sm:px-2",
+                      isActionDisabled && "opacity-50 cursor-not-allowed"
+                    )}
+                    aria-disabled={isActionDisabled}
+                  >
+                    <Download className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700 dark:text-gray-300" />
+                    <span className="text-[10px] sm:text-xs mt-0.5 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                      Cutout
+                    </span>
+                  </button>
+                )}
               </>
             )}
             <div className="flex items-center gap-2 sm:gap-4">

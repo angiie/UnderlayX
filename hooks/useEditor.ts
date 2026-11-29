@@ -168,6 +168,7 @@ interface EditorActions {
   duplicateTextSet: (id: number) => void;
   handleImageUpload: (file: File, state?: { isConverting?: boolean; isProcessing?: boolean; isAuthenticated?: boolean; userId?: string }) => Promise<void>;
   downloadImage: (isAuthenticated: boolean) => Promise<void>;  // Remove quality parameter
+  downloadForeground: () => Promise<void>;
   resetEditor: (clearImage?: boolean) => void;
   addShapeSet: (type: string) => void;
   updateShapeSet: (id: number, updates: Partial<ShapeSet>) => void;
@@ -1412,5 +1413,39 @@ export const useEditor = create<EditorState & EditorActions>()((set, get) => ({
   setForegroundOutlineColor: (color) => set((state) => ({
     foregroundOutline: { ...state.foregroundOutline, color }
   })),
+
+  downloadForeground: async () => {
+    const { image, isDownloading } = get();
+    if (isDownloading || !image.foreground) return;
+
+    set({ isDownloading: true });
+
+    try {
+      const timestamp = Math.floor(Date.now() / 1000);
+      const fileName = `UnderlayXAI_Cutout_${timestamp}.png`;
+
+      // Fetch the blob from the object URL
+      const response = await fetch(image.foreground);
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = fileName;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+
+      setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+      }, 1000);
+
+      set({ isDownloading: false });
+    } catch (error) {
+      console.error('Download foreground error:', error);
+      set({ isDownloading: false });
+    }
+  },
 
 }));
